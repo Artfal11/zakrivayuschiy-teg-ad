@@ -11,6 +11,7 @@
 const likeHeartArray = document.querySelectorAll('.like-icon');
 const likeButtonArray = document.querySelectorAll('.card__like-button');
 const iconButtonArray = document.querySelectorAll('.card__icon-button');
+const buttonTextTimers = new WeakMap();
 
 iconButtonArray.forEach((iconButton, index) => {
   iconButton.onclick = () =>
@@ -22,20 +23,19 @@ likeButtonArray.forEach((button, index) => {
 });
 
 function toggleIsLiked(heart, button) {
-  heart.classList.toggle('is-liked');
+  const isLiked = heart.classList.toggle('is-liked');
+  heart
+    .closest('.card__icon-button')
+    .setAttribute('aria-pressed', String(isLiked));
   setButtonText(heart, button);
 }
 
 function setButtonText(heart, button) {
-  if ([...heart.classList].includes('is-liked')) {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Unlike'),
-      500
-    );
-  } else {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Like'),
-      500
-    );
-  }
+  clearTimeout(buttonTextTimers.get(button));
+  const timer = setTimeout(() => {
+    button.querySelector('.button__text').textContent =
+      heart.classList.contains('is-liked') ? 'Unlike' : 'Like';
+    buttonTextTimers.delete(button);
+  }, 500);
+  buttonTextTimers.set(button, timer);
 }
